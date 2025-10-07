@@ -14,31 +14,31 @@ export function LibraryCard({ card, isExpanded = false, onClick }: LibraryCardPr
       onClick={onClick}
       data-testid={`card-library-${card.id}`}
       className={`
-        relative rounded-3xl p-6 cursor-pointer transition-all duration-500 ease-out
-        shadow-xl overflow-hidden
+        relative rounded-[28px] p-5 cursor-pointer transition-all duration-500 ease-out
+        shadow-lg overflow-hidden
       `}
       style={{ 
         backgroundColor: card.backgroundColor,
-        minHeight: isExpanded ? '380px' : '120px',
+        minHeight: isExpanded ? '320px' : '100px',
       }}
     >
-      {/* Glassmorphism overlay */}
-      <div className="absolute inset-0 bg-white/10 backdrop-blur-sm" />
+      {/* Subtle gradient overlay */}
+      <div className="absolute inset-0 bg-gradient-to-br from-white/5 to-transparent" />
       
       {/* Content */}
       <div className="relative z-10">
         {/* Header */}
-        <div className="flex items-start justify-between mb-4">
+        <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-white/20 backdrop-blur-md">
-              <CreditCard className="h-6 w-6 text-white" strokeWidth={1.5} />
+            <div className="p-2 rounded-xl bg-black/20">
+              <CreditCard className="h-5 w-5 text-white" strokeWidth={2} />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-white tracking-tight" data-testid="text-library-name">
+              <h3 className="text-lg font-bold text-white" data-testid="text-library-name">
                 {card.libraryName}
               </h3>
               {card.holderName && !isExpanded && (
-                <p className="text-sm text-white/80" data-testid="text-holder-name">
+                <p className="text-xs text-white/70 mt-0.5" data-testid="text-holder-name">
                   {card.holderName}
                 </p>
               )}
@@ -48,44 +48,38 @@ export function LibraryCard({ card, isExpanded = false, onClick }: LibraryCardPr
 
         {/* Expanded Content */}
         {isExpanded && (
-          <div className="mt-6 space-y-6">
+          <div className="mt-5 space-y-4">
             {card.holderName && (
-              <p className="text-sm text-white/90" data-testid="text-holder-name">
+              <p className="text-sm text-white/80" data-testid="text-holder-name">
                 {card.holderName}
               </p>
             )}
             
             {/* Barcode */}
-            <div className="bg-white rounded-2xl p-4 flex flex-col items-center justify-center">
+            <div className="bg-white rounded-2xl p-3 flex flex-col items-center justify-center">
               <Barcode 
                 value={card.cardNumber}
                 format={card.barcodeFormat}
-                width={2}
-                height={60}
+                width={1.8}
+                height={50}
                 displayValue={true}
                 margin={0}
+                fontSize={12}
                 data-testid="barcode-display"
               />
             </div>
 
             {/* Footer Info */}
-            <div className="flex items-center justify-between pt-2">
+            <div className="flex items-center justify-between text-white/90 text-xs">
               <div>
-                <p className="text-xs text-white/70">Card Number</p>
-                <p className="font-mono text-sm text-white/95">{card.cardNumber}</p>
+                <span className="opacity-60">Available</span>
+                <p className="font-semibold text-sm mt-0.5">Ready to scan</p>
               </div>
               <div className="text-right">
-                <p className="text-xs text-white/70">Format</p>
-                <p className="text-sm text-white/95">{card.barcodeFormat}</p>
+                <span className="opacity-60">Status</span>
+                <p className="font-semibold text-sm mt-0.5">Active</p>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* Collapsed hint */}
-        {!isExpanded && (
-          <div className="absolute bottom-4 right-6">
-            <span className="text-xs text-white/60">Tap to expand</span>
           </div>
         )}
       </div>

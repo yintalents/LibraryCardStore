@@ -13,14 +13,14 @@ interface AddCardDialogProps {
 }
 
 const cardColors = [
-  { name: "Blue", value: "#007AFF" },
-  { name: "Purple", value: "#5856D6" },
-  { name: "Green", value: "#34C759" },
-  { name: "Orange", value: "#FF9500" },
-  { name: "Red", value: "#FF3B30" },
-  { name: "Teal", value: "#5AC8FA" },
-  { name: "Pink", value: "#FF2D55" },
-  { name: "Indigo", value: "#4A148C" },
+  { name: "Cream", value: "#E8DCC8" },
+  { name: "Orange", value: "#F5A962" },
+  { name: "Mint", value: "#B8E0D2" },
+  { name: "Blue", value: "#6FA8DC" },
+  { name: "Purple", value: "#B4A7D6" },
+  { name: "Coral", value: "#F4A5AE" },
+  { name: "Sage", value: "#A8C5A0" },
+  { name: "Peach", value: "#FFB997" },
 ];
 
 export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
@@ -29,7 +29,7 @@ export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
     cardNumber: "",
     holderName: "",
     barcodeFormat: "CODE128",
-    backgroundColor: "#007AFF",
+    backgroundColor: "#E8DCC8",
   });
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -41,7 +41,7 @@ export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
         cardNumber: "",
         holderName: "",
         barcodeFormat: "CODE128",
-        backgroundColor: "#007AFF",
+        backgroundColor: "#E8DCC8",
       });
       onClose();
     }

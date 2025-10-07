@@ -59,21 +59,20 @@ export default function Home() {
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b px-6 py-4 flex items-center justify-between backdrop-blur-sm bg-background/80 sticky top-0 z-50">
+      <header className="px-6 py-6 flex items-center justify-between sticky top-0 z-50 bg-background/95 backdrop-blur-md">
+        <h1 className="text-4xl font-bold tracking-tight text-foreground" data-testid="text-app-title">
+          Wallet
+        </h1>
         <div className="flex items-center gap-3">
-          <div className="p-2 rounded-xl bg-primary/10">
-            <Wallet className="h-5 w-5 text-primary" />
-          </div>
-          <h1 className="text-3xl font-bold tracking-tight" data-testid="text-app-title">Wallet</h1>
+          <ThemeToggle />
         </div>
-        <ThemeToggle />
       </header>
 
-      <main className="flex-1 overflow-auto pb-24">
+      <main className="flex-1 overflow-auto pb-32 pt-2">
         {cards.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="px-6 py-6 space-y-4 max-w-md mx-auto">
+          <div className="px-5 space-y-3 max-w-md mx-auto">
             {cards.map((card) => {
               const isExpanded = expandedId === card.id;
               
@@ -93,29 +92,29 @@ export default function Home() {
                         e.stopPropagation();
                         handleDeleteCard(card.id);
                       }}
-                      className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20"
+                      className="absolute top-3 right-3 text-white/70 hover:text-white hover:bg-black/30 h-8 px-3 rounded-lg"
                       data-testid="button-delete-card"
                     >
-                      <Trash2 className="h-4 w-4 mr-1" />
-                      Delete
+                      <Trash2 className="h-3.5 w-3.5 mr-1.5" />
+                      <span className="text-xs font-medium">Delete</span>
                     </Button>
                   )}
                 </div>
               );
             })}
+
+            {/* Add to Wallet Button */}
+            <button
+              onClick={() => setShowAddDialog(true)}
+              className="w-full rounded-[28px] bg-card/50 backdrop-blur-sm border border-border/50 p-4 flex items-center justify-center gap-2 text-foreground/60 hover:bg-card/70 hover:text-foreground/80 transition-all active:scale-[0.98]"
+              data-testid="button-add-wallet"
+            >
+              <Plus className="h-5 w-5" />
+              <span className="font-semibold">Add to Wallet</span>
+            </button>
           </div>
         )}
       </main>
-
-      {/* Floating Action Button */}
-      <Button
-        size="icon"
-        className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
-        onClick={() => setShowAddDialog(true)}
-        data-testid="button-add-card"
-      >
-        <Plus className="h-7 w-7" />
-      </Button>
 
       <AddCardDialog
         isOpen={showAddDialog}

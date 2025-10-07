@@ -7,7 +7,7 @@ export default function LibraryCardExample() {
     cardNumber: '123456789',
     holderName: 'John Doe',
     barcodeFormat: 'CODE128' as const,
-    backgroundColor: '#007AFF',
+    backgroundColor: '#E8DCC8',
     createdAt: new Date().toISOString(),
   };
 
