@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
-import { Plus, ChevronLeft, ChevronRight, Trash2, Wallet } from "lucide-react";
+import { Plus, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LibraryCard } from "@/components/LibraryCard";
-import { BarcodeModal } from "@/components/BarcodeModal";
 import { AddCardDialog } from "@/components/AddCardDialog";
 import { EmptyState } from "@/components/EmptyState";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -10,8 +9,7 @@ import { type LibraryCard as LibraryCardType, type InsertLibraryCard } from "@sh
 
 export default function Home() {
   const [cards, setCards] = useState<LibraryCardType[]>([]);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [showBarcode, setShowBarcode] = useState(false);
+  const [expandedId, setExpandedId] = useState<string | null>(null);
   const [showAddDialog, setShowAddDialog] = useState(false);
 
   useEffect(() => {
@@ -20,6 +18,9 @@ export default function Home() {
       try {
         const parsed = JSON.parse(saved);
         setCards(parsed);
+        if (parsed.length > 0) {
+          setExpandedId(parsed[0].id);
+        }
       } catch (e) {
         console.error("Failed to load cards:", e);
       }
@@ -39,124 +40,69 @@ export default function Home() {
     };
     const newCards = [...cards, newCard];
     saveCards(newCards);
-    setActiveIndex(newCards.length - 1);
+    setExpandedId(newCard.id);
   };
 
-  const handleDeleteCard = () => {
-    if (cards.length === 0) return;
-    const newCards = cards.filter((_, i) => i !== activeIndex);
+  const handleDeleteCard = (cardId: string) => {
+    const newCards = cards.filter((card) => card.id !== cardId);
     saveCards(newCards);
-    if (activeIndex >= newCards.length) {
-      setActiveIndex(Math.max(0, newCards.length - 1));
+    if (expandedId === cardId && newCards.length > 0) {
+      setExpandedId(newCards[0].id);
+    } else if (newCards.length === 0) {
+      setExpandedId(null);
     }
   };
 
-  const handlePrevious = () => {
-    setActiveIndex((prev) => (prev > 0 ? prev - 1 : cards.length - 1));
-  };
-
-  const handleNext = () => {
-    setActiveIndex((prev) => (prev < cards.length - 1 ? prev + 1 : 0));
+  const handleCardClick = (cardId: string) => {
+    setExpandedId(expandedId === cardId ? null : cardId);
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col overflow-hidden">
+    <div className="min-h-screen bg-background flex flex-col">
       <header className="border-b px-6 py-4 flex items-center justify-between backdrop-blur-sm bg-background/80 sticky top-0 z-50">
         <div className="flex items-center gap-3">
           <div className="p-2 rounded-xl bg-primary/10">
             <Wallet className="h-5 w-5 text-primary" />
           </div>
-          <h1 className="text-xl font-semibold tracking-tight" data-testid="text-app-title">Library Wallet</h1>
+          <h1 className="text-3xl font-bold tracking-tight" data-testid="text-app-title">Wallet</h1>
         </div>
         <ThemeToggle />
       </header>
 
-      <main className="flex-1 flex flex-col relative">
+      <main className="flex-1 overflow-auto pb-24">
         {cards.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
-            {/* Card Stack Container with 3D perspective */}
-            <div className="relative w-full max-w-md mb-12" style={{ perspective: '1000px' }}>
-              <div className="relative" style={{ minHeight: '280px' }}>
-                {cards.map((card, index) => {
-                  const offset = index - activeIndex;
-                  const isActive = index === activeIndex;
+          <div className="px-6 py-6 space-y-4 max-w-md mx-auto">
+            {cards.map((card) => {
+              const isExpanded = expandedId === card.id;
+              
+              return (
+                <div key={card.id} className="relative">
+                  <LibraryCard
+                    card={card}
+                    isExpanded={isExpanded}
+                    onClick={() => handleCardClick(card.id)}
+                  />
                   
-                  return (
-                    <div
-                      key={card.id}
-                      className="absolute inset-0 transition-all duration-500 ease-out"
-                      style={{
-                        pointerEvents: isActive ? 'auto' : 'none',
+                  {isExpanded && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDeleteCard(card.id);
                       }}
+                      className="absolute top-4 right-4 text-white/80 hover:text-white hover:bg-white/20"
+                      data-testid="button-delete-card"
                     >
-                      <LibraryCard
-                        card={card}
-                        isActive={isActive}
-                        offset={offset}
-                        onClick={() => isActive && setShowBarcode(true)}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
-
-              {/* Navigation Controls */}
-              {cards.length > 1 && (
-                <div className="flex items-center justify-center gap-6 mt-16">
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handlePrevious}
-                    className="rounded-full h-11 w-11 hover-elevate"
-                    data-testid="button-previous-card"
-                  >
-                    <ChevronLeft className="h-5 w-5" />
-                  </Button>
-                  
-                  {/* Page Indicators */}
-                  <div className="flex items-center gap-2">
-                    {cards.map((_, index) => (
-                      <button
-                        key={index}
-                        onClick={() => setActiveIndex(index)}
-                        className={`transition-all duration-300 rounded-full ${
-                          index === activeIndex 
-                            ? 'h-2 w-8 bg-primary' 
-                            : 'h-2 w-2 bg-muted hover-elevate'
-                        }`}
-                        data-testid={`indicator-${index}`}
-                      />
-                    ))}
-                  </div>
-
-                  <Button
-                    variant="ghost"
-                    size="icon"
-                    onClick={handleNext}
-                    className="rounded-full h-11 w-11 hover-elevate"
-                    data-testid="button-next-card"
-                  >
-                    <ChevronRight className="h-5 w-5" />
-                  </Button>
+                      <Trash2 className="h-4 w-4 mr-1" />
+                      Delete
+                    </Button>
+                  )}
                 </div>
-              )}
-            </div>
-
-            {/* Delete Card Button */}
-            {cards.length > 0 && (
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleDeleteCard}
-                className="text-destructive hover:text-destructive hover-elevate"
-                data-testid="button-delete-card"
-              >
-                <Trash2 className="h-4 w-4 mr-2" />
-                Delete Card
-              </Button>
-            )}
+              );
+            })}
           </div>
         )}
       </main>
@@ -170,14 +116,6 @@ export default function Home() {
       >
         <Plus className="h-7 w-7" />
       </Button>
-
-      {cards[activeIndex] && (
-        <BarcodeModal
-          card={cards[activeIndex]}
-          isOpen={showBarcode}
-          onClose={() => setShowBarcode(false)}
-        />
-      )}
 
       <AddCardDialog
         isOpen={showAddDialog}

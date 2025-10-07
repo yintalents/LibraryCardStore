@@ -11,5 +11,5 @@ export default function LibraryCardExample() {
     createdAt: new Date().toISOString(),
   };
 
-  return <LibraryCard card={sampleCard} isActive={true} />;
+  return <LibraryCard card={sampleCard} isExpanded={true} />;
 }

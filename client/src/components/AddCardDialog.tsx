@@ -20,7 +20,7 @@ const cardColors = [
   { name: "Red", value: "#FF3B30" },
   { name: "Teal", value: "#5AC8FA" },
   { name: "Pink", value: "#FF2D55" },
-  { name: "Indigo", value: "#5856D6" },
+  { name: "Indigo", value: "#4A148C" },
 ];
 
 export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
