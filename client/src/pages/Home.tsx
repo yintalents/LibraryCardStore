@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Plus, ChevronLeft, ChevronRight, Trash2 } from "lucide-react";
+import { Plus, ChevronLeft, ChevronRight, Trash2, Wallet } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LibraryCard } from "@/components/LibraryCard";
 import { BarcodeModal } from "@/components/BarcodeModal";
@@ -60,19 +60,25 @@ export default function Home() {
   };
 
   return (
-    <div className="min-h-screen bg-background flex flex-col">
-      <header className="border-b px-4 py-3 flex items-center justify-between">
-        <h1 className="text-xl font-semibold" data-testid="text-app-title">Library Wallet</h1>
+    <div className="min-h-screen bg-background flex flex-col overflow-hidden">
+      <header className="border-b px-6 py-4 flex items-center justify-between backdrop-blur-sm bg-background/80 sticky top-0 z-50">
+        <div className="flex items-center gap-3">
+          <div className="p-2 rounded-xl bg-primary/10">
+            <Wallet className="h-5 w-5 text-primary" />
+          </div>
+          <h1 className="text-xl font-semibold tracking-tight" data-testid="text-app-title">Library Wallet</h1>
+        </div>
         <ThemeToggle />
       </header>
 
-      <main className="flex-1 flex flex-col">
+      <main className="flex-1 flex flex-col relative">
         {cards.length === 0 ? (
           <EmptyState />
         ) : (
-          <div className="flex-1 flex flex-col items-center justify-center px-4 py-8">
-            <div className="relative w-full max-w-md">
-              <div className="flex flex-col items-center gap-4 mb-8">
+          <div className="flex-1 flex flex-col items-center justify-center px-6 py-12">
+            {/* Card Stack Container with 3D perspective */}
+            <div className="relative w-full max-w-md mb-12" style={{ perspective: '1000px' }}>
+              <div className="relative" style={{ minHeight: '280px' }}>
                 {cards.map((card, index) => {
                   const offset = index - activeIndex;
                   const isActive = index === activeIndex;
@@ -80,19 +86,15 @@ export default function Home() {
                   return (
                     <div
                       key={card.id}
-                      className="w-full transition-all duration-300"
+                      className="absolute inset-0 transition-all duration-500 ease-out"
                       style={{
-                        transform: `translateY(${offset * 20}px) scale(${isActive ? 1 : 0.95})`,
-                        zIndex: cards.length - Math.abs(offset),
-                        position: index === activeIndex ? 'relative' : 'absolute',
-                        top: 0,
-                        left: 0,
-                        right: 0,
+                        pointerEvents: isActive ? 'auto' : 'none',
                       }}
                     >
                       <LibraryCard
                         card={card}
                         isActive={isActive}
+                        offset={offset}
                         onClick={() => isActive && setShowBarcode(true)}
                       />
                     </div>
@@ -100,23 +102,40 @@ export default function Home() {
                 })}
               </div>
 
+              {/* Navigation Controls */}
               {cards.length > 1 && (
-                <div className="flex items-center justify-center gap-4 mt-8">
+                <div className="flex items-center justify-center gap-6 mt-16">
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon"
                     onClick={handlePrevious}
+                    className="rounded-full h-11 w-11 hover-elevate"
                     data-testid="button-previous-card"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </Button>
-                  <span className="text-sm text-muted-foreground" data-testid="text-card-position">
-                    {activeIndex + 1} / {cards.length}
-                  </span>
+                  
+                  {/* Page Indicators */}
+                  <div className="flex items-center gap-2">
+                    {cards.map((_, index) => (
+                      <button
+                        key={index}
+                        onClick={() => setActiveIndex(index)}
+                        className={`transition-all duration-300 rounded-full ${
+                          index === activeIndex 
+                            ? 'h-2 w-8 bg-primary' 
+                            : 'h-2 w-2 bg-muted hover-elevate'
+                        }`}
+                        data-testid={`indicator-${index}`}
+                      />
+                    ))}
+                  </div>
+
                   <Button
-                    variant="outline"
+                    variant="ghost"
                     size="icon"
                     onClick={handleNext}
+                    className="rounded-full h-11 w-11 hover-elevate"
                     data-testid="button-next-card"
                   >
                     <ChevronRight className="h-5 w-5" />
@@ -125,29 +144,31 @@ export default function Home() {
               )}
             </div>
 
+            {/* Delete Card Button */}
             {cards.length > 0 && (
               <Button
-                variant="outline"
+                variant="ghost"
                 size="sm"
                 onClick={handleDeleteCard}
-                className="mt-6"
+                className="text-destructive hover:text-destructive hover-elevate"
                 data-testid="button-delete-card"
               >
                 <Trash2 className="h-4 w-4 mr-2" />
-                Delete This Card
+                Delete Card
               </Button>
             )}
           </div>
         )}
       </main>
 
+      {/* Floating Action Button */}
       <Button
         size="icon"
-        className="fixed bottom-6 right-6 h-14 w-14 rounded-full shadow-lg"
+        className="fixed bottom-8 right-8 h-16 w-16 rounded-full shadow-2xl transition-transform hover:scale-105 active:scale-95"
         onClick={() => setShowAddDialog(true)}
         data-testid="button-add-card"
       >
-        <Plus className="h-6 w-6" />
+        <Plus className="h-7 w-7" />
       </Button>
 
       {cards[activeIndex] && (

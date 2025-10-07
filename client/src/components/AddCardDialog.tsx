@@ -19,6 +19,8 @@ const cardColors = [
   { name: "Orange", value: "#FF9500" },
   { name: "Red", value: "#FF3B30" },
   { name: "Teal", value: "#5AC8FA" },
+  { name: "Pink", value: "#FF2D55" },
+  { name: "Indigo", value: "#5856D6" },
 ];
 
 export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
@@ -49,54 +51,57 @@ export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="sm:max-w-md" data-testid="dialog-add-card">
         <DialogHeader>
-          <DialogTitle>Add Library Card</DialogTitle>
+          <DialogTitle className="text-2xl">Add Library Card</DialogTitle>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-6 mt-2">
           <div className="space-y-2">
-            <Label htmlFor="libraryName">Library Name</Label>
+            <Label htmlFor="libraryName" className="text-sm font-medium">Library Name</Label>
             <Input
               id="libraryName"
               value={formData.libraryName}
               onChange={(e) => setFormData({ ...formData, libraryName: e.target.value })}
               placeholder="City Public Library"
               required
+              className="h-11"
               data-testid="input-library-name"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="cardNumber">Card Number</Label>
+            <Label htmlFor="cardNumber" className="text-sm font-medium">Card Number</Label>
             <Input
               id="cardNumber"
               value={formData.cardNumber}
               onChange={(e) => setFormData({ ...formData, cardNumber: e.target.value })}
               placeholder="123456789"
               required
+              className="h-11 font-mono"
               data-testid="input-card-number"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="holderName">Card Holder Name (Optional)</Label>
+            <Label htmlFor="holderName" className="text-sm font-medium">Card Holder Name <span className="text-muted-foreground">(Optional)</span></Label>
             <Input
               id="holderName"
               value={formData.holderName}
               onChange={(e) => setFormData({ ...formData, holderName: e.target.value })}
               placeholder="John Doe"
+              className="h-11"
               data-testid="input-holder-name"
             />
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="barcodeFormat">Barcode Format</Label>
+            <Label htmlFor="barcodeFormat" className="text-sm font-medium">Barcode Format</Label>
             <Select
               value={formData.barcodeFormat}
               onValueChange={(value: "CODE128" | "CODE39" | "EAN13") =>
                 setFormData({ ...formData, barcodeFormat: value })
               }
             >
-              <SelectTrigger id="barcodeFormat" data-testid="select-barcode-format">
+              <SelectTrigger id="barcodeFormat" className="h-11" data-testid="select-barcode-format">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -107,18 +112,18 @@ export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
             </Select>
           </div>
 
-          <div className="space-y-2">
-            <Label>Card Color</Label>
-            <div className="flex gap-2">
+          <div className="space-y-3">
+            <Label className="text-sm font-medium">Card Color</Label>
+            <div className="grid grid-cols-8 gap-3">
               {cardColors.map((color) => (
                 <button
                   key={color.value}
                   type="button"
                   onClick={() => setFormData({ ...formData, backgroundColor: color.value })}
-                  className={`h-10 w-10 rounded-md transition-all ${
+                  className={`h-11 w-11 rounded-xl transition-all hover:scale-110 ${
                     formData.backgroundColor === color.value
-                      ? "ring-2 ring-ring ring-offset-2"
-                      : ""
+                      ? "ring-2 ring-primary ring-offset-2"
+                      : "ring-1 ring-border"
                   }`}
                   style={{ backgroundColor: color.value }}
                   data-testid={`button-color-${color.name.toLowerCase()}`}
@@ -127,19 +132,19 @@ export function AddCardDialog({ isOpen, onClose, onSave }: AddCardDialogProps) {
             </div>
           </div>
 
-          <div className="flex gap-2 pt-4">
+          <div className="flex gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
-              className="flex-1"
+              className="flex-1 h-11"
               data-testid="button-cancel"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              className="flex-1"
+              className="flex-1 h-11"
               data-testid="button-save-card"
             >
               Save Card
